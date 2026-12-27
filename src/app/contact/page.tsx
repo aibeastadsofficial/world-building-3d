@@ -1,65 +1,80 @@
-import React from "react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Mail, MapPin, MessageSquare, Phone } from "lucide-react";
 import { getPublicSettings } from "@/lib/db/store";
-import { ConsultationForm } from "@/components/forms/ConsultationForm";
-import { GeneralEnquiryForm } from "@/components/forms/GeneralEnquiryForm";
 import { buildWhatsAppHref } from "@/lib/notifications";
+import { ContactFormClient } from "@/components/forms/ContactFormClient";
 
 export const dynamic = "force-dynamic";
 
+export const metadata: Metadata = {
+  title: "Contact Us",
+  description:
+    "Connect with WORLD BUILDERS for bespoke 3D websites, e-commerce platforms, digital marketing campaigns, or technical SEO audits.",
+};
+
 export default async function ContactPage() {
   const settings = await getPublicSettings();
-  const whatsappHref = settings.whatsappNumber
-    ? buildWhatsAppHref(
-        settings.whatsappNumber,
-        "Hello Absolute Interiors, I would like to schedule a consultation."
-      )
+  const waHref = settings.whatsappNumber
+    ? buildWhatsAppHref(settings.whatsappNumber, "Hello WORLD BUILDERS, I would like to discuss a digital project.")
     : null;
 
   return (
-    <div className="pt-28 pb-24 max-w-[1440px] mx-auto px-6 sm:px-8 lg:px-12">
-      <div className="max-w-3xl">
-        <p className="editorial-kicker">Contact &amp; Private Consultations</p>
-        <h1 className="mt-3 font-editorial text-5xl sm:text-6xl font-light text-[#30241C]">
-          Speak With Our Interior Atelier
-        </h1>
-        <p className="mt-4 text-sm sm:text-base text-[#777067]">
-          Schedule a private interior architecture consultation, upload your architectural floor plans, or request custom furniture quotations.
-        </p>
-      </div>
-
-      <div id="booking" className="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-        <div className="lg:col-span-7">
-          <ConsultationForm whatsappNumber={settings.whatsappNumber} />
-        </div>
-
+    <div className="pt-28 pb-24">
+      <div className="mx-auto max-w-7xl px-6 grid gap-12 lg:grid-cols-12">
         <div className="lg:col-span-5 space-y-6">
-          <div className="p-6 rounded-2xl bg-[#F7F1E7] border border-[#A79A88]/40 space-y-3">
-            <p className="editorial-kicker">Studio Coordinates</p>
-            <p className="font-editorial text-2xl text-[#30241C]">{settings.brandName}</p>
-            <p className="text-sm text-[#777067]">{settings.studioAddress}</p>
+          <p className="wb-kicker">CONTACT WORLD BUILDERS</p>
+          <h1 className="font-heading text-4xl sm:text-5xl font-bold tracking-tight text-[var(--wb-text-primary)]">
+            Start a Conversation.
+          </h1>
+          <p className="text-sm sm:text-base leading-relaxed text-[var(--wb-text-secondary)]">
+            Reach out for website engineering, e-commerce architecture, SEO audits, or full digital growth partnerships.
+          </p>
+
+          <div className="space-y-4 rounded-3xl wb-card p-6 text-sm">
             {settings.contactEmail && (
-              <p className="text-sm text-[#30241C]">
-                Email: <a href={`mailto:${settings.contactEmail}`} className="underline">{settings.contactEmail}</a>
-              </p>
+              <div className="flex items-center gap-3">
+                <Mail className="h-4 w-4 text-[#00D9FF]" />
+                <a href={`mailto:${settings.contactEmail}`} className="hover:text-[#00D9FF]">
+                  {settings.contactEmail}
+                </a>
+              </div>
             )}
             {settings.contactPhone && (
-              <p className="text-sm text-[#30241C]">
-                Phone: <a href={`tel:${settings.contactPhone}`}>{settings.contactPhone}</a>
-              </p>
+              <div className="flex items-center gap-3">
+                <Phone className="h-4 w-4 text-[#00D9FF]" />
+                <span>{settings.contactPhone}</span>
+              </div>
             )}
-            {whatsappHref && (
+            {settings.officeAddress && (
+              <div className="flex items-center gap-3">
+                <MapPin className="h-4 w-4 text-[#00D9FF]" />
+                <span>{settings.officeAddress}</span>
+              </div>
+            )}
+            {waHref && (
               <a
-                href={whatsappHref}
+                href={waHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex mt-2 px-5 py-2.5 rounded-full bg-[#62634B] text-[#F7F1E7] text-xs tracking-[0.16em] uppercase"
+                className="mt-2 inline-flex items-center gap-2 rounded-full bg-[#25D366] px-5 py-2.5 text-xs font-semibold text-black"
               >
-                Message on WhatsApp
+                <MessageSquare className="h-4 w-4" />
+                Chat on WhatsApp
               </a>
             )}
           </div>
 
-          <GeneralEnquiryForm />
+          <div className="text-xs text-[var(--wb-text-secondary)]">
+            Looking for a structured multi-step brief?{" "}
+            <Link href="/start-project" className="text-[#00D9FF] underline">
+              Launch the Project Requirement Builder →
+            </Link>
+          </div>
+        </div>
+
+        <div className="lg:col-span-7">
+          <ContactFormClient />
         </div>
       </div>
     </div>

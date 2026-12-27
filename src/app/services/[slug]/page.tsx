@@ -1,10 +1,27 @@
-import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowUpRight, Check } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, Layers } from "lucide-react";
 import { readSnapshot } from "@/lib/db/store";
+import { ServiceHero3D } from "@/components/services/ServiceHero3D";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const db = await readSnapshot();
+  const srv = db.services.find((s) => s.slug === slug);
+  if (!srv) return { title: "Service Not Found" };
+  return {
+    title: srv.title,
+    description: srv.heroDescription,
+    alternates: { canonical: `/services/${srv.slug}` },
+  };
+}
 
 export default async function ServiceDetailPage({
   params,
@@ -12,91 +29,165 @@ export default async function ServiceDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const snapshot = await readSnapshot();
-  const service = snapshot.services.find((s) => s.slug === slug);
+  const db = await readSnapshot();
+  const service = db.services.find((s) => s.slug === slug && s.isPublished);
   if (!service) notFound();
 
-  const otherServices = snapshot.services.filter((s) => s.slug !== slug).slice(0, 3);
+  const relatedPortfolio = db.portfolioItems.filter((p) => p.isPublished).slice(0, 3);
+
+  const sceneIndexMap: Record<string, number> = {
+    "website-development": 0,
+    "ecommerce-development": 1,
+    "digital-marketing": 2,
+    seo: 3,
+    "social-media-marketing": 4,
+    "branding-creative": 4,
+  };
+
+  const serviceSchema = {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: service.title,
+    description: service.description,
+    provider: {
+      "@type": "Organization",
+      name: db.websiteSettings.companyName,
+    },
+  };
 
   return (
-    <div className="pt-28 pb-24 max-w-[1440px] mx-auto px-6 sm:px-8 lg:px-12">
-      <Link
-        href="/services"
-        className="inline-flex items-center gap-2 text-xs tracking-[0.16em] uppercase text-[#777067] hover:text-[#30241C]"
-      >
-        <ArrowLeft className="w-3.5 h-3.5" />
-        All Interior Design Services
-      </Link>
+    <div className="pt-28 pb-24">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }}
+      />
 
-      <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-        <div className="lg:col-span-6 space-y-6">
-          <p className="editorial-kicker">Interior Design Discipline</p>
-          <h1 className="font-editorial text-4xl sm:text-6xl font-light text-[#30241C]">
-            {service.title}
-          </h1>
-          <p className="text-lg font-editorial italic text-[#795238]">
-            {service.tagline}
-          </p>
-          <p className="text-base leading-relaxed text-[#222222]/85">
-            {service.description}
-          </p>
+      <div className="mx-auto max-w-7xl px-6">
+        {/* Breadcrumb */}
+        <nav aria-label="Breadcrumb" className="text-xs font-mono text-[var(--wb-text-secondary)] mb-6">
+          <Link href="/" className="hover:text-[#00D9FF]">Home</Link>
+          <span className="mx-2">/</span>
+          <Link href="/services" className="hover:text-[#00D9FF]">Services</Link>
+          <span className="mx-2">/</span>
+          <span className="text-[var(--wb-text-primary)]">{service.shortTitle}</span>
+        </nav>
 
-          <div className="p-6 rounded-2xl bg-[#F7F1E7] border border-[#A79A88]/35 space-y-3">
-            <p className="text-[11px] tracking-[0.2em] uppercase text-[#777067]">
-              Scope &amp; Deliverables
+        {/* Cinematic Service Hero */}
+        <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
+          <div className="lg:col-span-6 space-y-5">
+            <p className="wb-kicker">{service.title.toUpperCase()}</p>
+            <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[var(--wb-text-primary)]">
+              {service.heroHeadline}
+            </h1>
+            <p className="text-base leading-relaxed text-[var(--wb-text-secondary)]">
+              {service.heroDescription}
             </p>
-            <ul className="space-y-2.5 text-sm text-[#30241C]">
+            <div className="flex flex-wrap gap-3 pt-2">
+              <Link
+                href={`/start-project?service=${encodeURIComponent(service.title)}`}
+                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#2563FF] to-[#7C3AED] px-6 py-3 text-sm font-semibold text-white shadow-[0_0_28px_rgba(37,99,255,0.4)]"
+              >
+                {service.ctaLabel}
+                <ArrowUpRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/pricing"
+                className="inline-flex items-center gap-2 rounded-full wb-glass px-5 py-3 text-sm font-medium text-[var(--wb-text-primary)]"
+              >
+                <Layers className="h-4 w-4 text-[#00D9FF]" />
+                View Packages
+              </Link>
+            </div>
+          </div>
+
+          <div className="lg:col-span-6">
+            <ServiceHero3D
+              sceneIndex={sceneIndexMap[service.sceneKey] ?? 0}
+              label={service.shortTitle}
+            />
+          </div>
+        </div>
+
+        {/* Deliverables & Capabilities */}
+        <div className="mt-20 grid gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-5 rounded-3xl wb-card p-8">
+            <p className="wb-kicker">WHAT IS INCLUDED</p>
+            <h2 className="font-heading mt-3 text-2xl font-bold text-[var(--wb-text-primary)]">
+              Core Deliverables
+            </h2>
+            <ul className="mt-6 space-y-3">
               {service.deliverables.map((item) => (
-                <li key={item} className="flex items-center gap-2.5">
-                  <Check className="w-4 h-4 text-[#62634B] shrink-0" />
+                <li key={item} className="flex items-start gap-2.5 text-sm text-[var(--wb-text-primary)]">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#00D9FF] mt-0.5" />
                   <span>{item}</span>
                 </li>
               ))}
             </ul>
-            <p className="pt-3 border-t border-[#A79A88]/30 text-xs text-[#777067]">
-              <strong className="text-[#30241C]">Ideal for:</strong> {service.idealFor}
-            </p>
           </div>
 
-          <div className="flex flex-wrap gap-3">
-            <Link
-              href="/contact#booking"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#30241C] text-[#F7F1E7] text-xs tracking-[0.16em] uppercase hover:bg-[#795238] transition"
-            >
-              Book Consultation for This Service
-              <ArrowUpRight className="w-4 h-4" />
-            </Link>
-            <Link
-              href="/collections"
-              className="inline-flex items-center px-6 py-3 rounded-full border border-[#30241C]/40 text-[#30241C] text-xs tracking-[0.16em] uppercase"
-            >
-              Browse Furniture Pieces
-            </Link>
+          <div className="lg:col-span-7 space-y-5">
+            <div className="grid gap-5 sm:grid-cols-2">
+              {service.capabilities.map((cap) => (
+                <div key={cap.title} className="rounded-3xl wb-card p-6">
+                  <h3 className="font-heading text-lg font-bold text-[var(--wb-text-primary)]">
+                    {cap.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--wb-text-secondary)]">
+                    {cap.detail}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            <div className="rounded-3xl wb-card p-7">
+              <p className="wb-kicker">EXECUTION WORKFLOW</p>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                {service.processHighlights.map((step, i) => (
+                  <div
+                    key={step}
+                    className="flex items-center gap-3 rounded-2xl border border-[var(--wb-border)] px-4 py-3"
+                  >
+                    <span className="font-mono text-xs text-[#00D9FF]">0{i + 1}</span>
+                    <span className="text-sm text-[var(--wb-text-primary)]">{step}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
 
-        <div className="lg:col-span-6">
-          <img
-            src={service.heroImageUrl}
-            alt={service.title}
-            className="w-full rounded-3xl border border-[#A79A88]/35 bg-[#F7F1E7] shadow-lg"
-          />
-        </div>
-      </div>
-
-      <div className="mt-20 pt-12 border-t border-[#A79A88]/35">
-        <p className="editorial-kicker">Related Disciplines</p>
-        <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6">
-          {otherServices.map((rel) => (
-            <Link
-              key={rel.id}
-              href={`/services/${rel.slug}`}
-              className="p-6 rounded-2xl bg-[#F7F1E7] border border-[#A79A88]/35 hover:border-[#795238] transition"
-            >
-              <h2 className="font-editorial text-2xl text-[#30241C]">{rel.title}</h2>
-              <p className="mt-2 text-xs text-[#777067]">{rel.tagline}</p>
+        {/* Relevant Portfolio Concept Showcases */}
+        <div className="mt-20">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="wb-kicker">PORTFOLIO EXAMPLES</p>
+              <h2 className="font-heading mt-2 text-2xl sm:text-3xl font-bold text-[var(--wb-text-primary)]">
+                Featured Concept Demonstrations
+              </h2>
+            </div>
+            <Link href="/portfolio" className="text-xs font-semibold text-[#00D9FF] hover:underline">
+              Explore Full Exhibition →
             </Link>
-          ))}
+          </div>
+          <div className="mt-8 grid gap-6 md:grid-cols-3">
+            {relatedPortfolio.map((item) => (
+              <Link
+                key={item.id}
+                href={`/portfolio/${item.slug}`}
+                className="group rounded-3xl wb-card p-6 transition hover:border-[#2563FF]/60"
+              >
+                <span className="font-mono text-[10px] uppercase tracking-widest text-[#00D9FF]">
+                  {item.isConceptDemo ? "Concept Demo" : "Case Study"} • {item.industry}
+                </span>
+                <h3 className="font-heading mt-3 text-lg font-bold text-[var(--wb-text-primary)] group-hover:text-[#00D9FF] transition">
+                  {item.title}
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-[var(--wb-text-secondary)]">
+                  {item.shortDescription}
+                </p>
+              </Link>
+            ))}
+          </div>
         </div>
       </div>
     </div>

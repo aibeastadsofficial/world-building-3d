@@ -1,143 +1,169 @@
-import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Compass, Cpu, Layers, ShieldCheck, Sparkles, TrendingUp } from "lucide-react";
 import { getPublicSettings } from "@/lib/db/store";
-import { WbLogo } from "@/components/brand/WbLogo";
+import { ProcessTimeline3D } from "@/components/home/ProcessTimeline3D";
 
 export const dynamic = "force-dynamic";
 
-const VALUES = [
-  {
-    title: "Architectural Clarity",
-    body: "Every furniture silhouette and interior elevation begins with proportion, natural daylight sightlines, and uncluttered spatial rhythm.",
-  },
-  {
-    title: "Honest Materiality",
-    body: "We work with natural black walnut, quarter-sawn oak, veined marble, full-grain aniline leather, bouclé tweed, and hand-tensioned cane.",
-  },
-  {
-    title: "Client-Centred Tailoring",
-    body: "Dimensions, upholstery tones, storage compartments, and acoustic textures are calibrated around how you live and work.",
-  },
-];
-
-const TEAM_ROLES = [
-  {
-    role: "Principal Interior Architect",
-    name: "[Studio Lead Name Placeholder]",
-    focus: "Spatial architecture, daylighting, and residential masterplanning.",
-  },
-  {
-    role: "Head of Bespoke Furniture & Joinery",
-    name: "[Workshop Director Placeholder]",
-    focus: "Timber craftsmanship, ergonomic upholstery, and material engineering.",
-  },
-  {
-    role: "Senior Materials & FF&E Curator",
-    name: "[Materials Curator Placeholder]",
-    focus: "Stone, textile, brass, and tactile surface sourcing.",
-  },
-];
+export const metadata: Metadata = {
+  title: "About WORLD BUILDERS",
+  description:
+    "Discover WORLD BUILDERS' mission, vision, design philosophy, engineering approach, and digital growth strategy.",
+};
 
 export default async function AboutPage() {
   const settings = await getPublicSettings();
 
   return (
-    <div className="pt-28 pb-24 bg-[#F2EBDD]">
-      <section className="max-w-[1440px] mx-auto px-6 sm:px-8 lg:px-12 py-12 lg:py-16">
-        <div className="max-w-3xl">
-          <p className="editorial-kicker">About Absolute Interiors (WB)</p>
-          <h1 className="mt-3 font-editorial text-5xl sm:text-6xl lg:text-7xl font-light text-[#30241C] leading-[1.05]">
-            {settings.aboutHeadline}
-          </h1>
-          <p className="mt-6 text-base sm:text-lg leading-relaxed text-[#222222]/85">
-            {settings.aboutIntro}
-          </p>
-        </div>
+    <div className="pt-28 pb-20">
+      <section className="mx-auto max-w-7xl px-6">
+        <p className="wb-kicker">ABOUT WORLD BUILDERS</p>
+        <h1 className="font-heading mt-4 max-w-4xl text-4xl sm:text-6xl font-bold tracking-tight text-[var(--wb-text-primary)]">
+          {settings.primaryTagline}
+        </h1>
+        <p className="mt-6 max-w-3xl text-base sm:text-lg leading-relaxed text-[var(--wb-text-secondary)]">
+          {settings.brandDescription}
+        </p>
 
-        <div className="mt-14 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center bg-[#F7F1E7] rounded-3xl border border-[#A79A88]/35 p-8 sm:p-12">
-          <div className="lg:col-span-6 space-y-5">
-            <WbLogo variant="dark" />
-            <h2 className="font-editorial text-3xl text-[#30241C]">
-              Design Philosophy &amp; Craftsmanship
+        {/* Mission & Vision */}
+        <div className="mt-14 grid gap-6 md:grid-cols-2">
+          <div className="rounded-3xl wb-card p-8">
+            <Compass className="h-7 w-7 text-[#00D9FF]" />
+            <h2 className="font-heading mt-4 text-2xl font-bold text-[var(--wb-text-primary)]">
+              Our Mission
             </h2>
-            <p className="text-sm leading-relaxed text-[#777067]">
-              {settings.aboutPhilosophy}
-            </p>
-            <p className="text-sm leading-relaxed text-[#777067]">
-              {settings.aboutCraftsmanship}
+            <p className="mt-3 text-sm sm:text-base leading-relaxed text-[var(--wb-text-secondary)]">
+              {settings.aboutMission}
             </p>
           </div>
-          <div className="lg:col-span-6">
-            <img
-              src="/images/projects/apartment-after.svg"
-              alt="Absolute Interiors Architectural Concept"
-              className="w-full rounded-2xl border border-[#A79A88]/30 bg-[#E8DFD1]"
-            />
+          <div className="rounded-3xl wb-card p-8">
+            <Sparkles className="h-7 w-7 text-[#7C3AED]" />
+            <h2 className="font-heading mt-4 text-2xl font-bold text-[var(--wb-text-primary)]">
+              Our Vision
+            </h2>
+            <p className="mt-3 text-sm sm:text-base leading-relaxed text-[var(--wb-text-secondary)]">
+              {settings.aboutVision}
+            </p>
           </div>
         </div>
 
-        {/* Brand Values */}
-        <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-6">
-          {VALUES.map((v, idx) => (
-            <div
-              key={v.title}
-              className="p-7 rounded-2xl bg-[#F7F1E7] border border-[#A79A88]/35"
-            >
-              <span className="font-bodoni text-2xl text-[#795238]">0{idx + 1}</span>
-              <h3 className="mt-3 font-editorial text-2xl text-[#30241C]">
-                {v.title}
-              </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-[#777067]">
-                {v.body}
-              </p>
-            </div>
-          ))}
+        {/* Philosophy, Engineering, Growth */}
+        <div className="mt-8 grid gap-6 lg:grid-cols-3">
+          <div className="rounded-3xl wb-card p-7">
+            <Layers className="h-6 w-6 text-[#2563FF]" />
+            <h3 className="font-heading mt-4 text-xl font-bold text-[var(--wb-text-primary)]">
+              Design Philosophy
+            </h3>
+            <p className="mt-2.5 text-sm leading-relaxed text-[var(--wb-text-secondary)]">
+              {settings.designPhilosophy}
+            </p>
+          </div>
+          <div className="rounded-3xl wb-card p-7">
+            <Cpu className="h-6 w-6 text-[#00D9FF]" />
+            <h3 className="font-heading mt-4 text-xl font-bold text-[var(--wb-text-primary)]">
+              Development Approach
+            </h3>
+            <p className="mt-2.5 text-sm leading-relaxed text-[var(--wb-text-secondary)]">
+              {settings.developmentApproach}
+            </p>
+          </div>
+          <div className="rounded-3xl wb-card p-7">
+            <TrendingUp className="h-6 w-6 text-[#7C3AED]" />
+            <h3 className="font-heading mt-4 text-xl font-bold text-[var(--wb-text-primary)]">
+              Business Growth Strategy
+            </h3>
+            <p className="mt-2.5 text-sm leading-relaxed text-[var(--wb-text-secondary)]">
+              {settings.growthStrategy}
+            </p>
+          </div>
         </div>
 
-        {/* Design Team (Editable Placeholders — no fabricated claims) */}
-        <div className="mt-20 pt-14 border-t border-[#A79A88]/35">
-          <p className="editorial-kicker">Studio Leadership</p>
-          <h2 className="mt-2 font-editorial text-3xl sm:text-4xl text-[#30241C]">
-            Design &amp; Craftsmanship Team
+        {/* Why Choose WORLD BUILDERS */}
+        <div className="mt-16 rounded-3xl wb-card p-8 sm:p-12">
+          <p className="wb-kicker">WHY CHOOSE WORLD BUILDERS</p>
+          <h2 className="font-heading mt-3 text-3xl font-bold text-[var(--wb-text-primary)]">
+            Built Without Generic Templates or Inflated Promises.
           </h2>
-          <p className="mt-2 text-xs text-[#777067]">
-            Verified leadership biographies can be updated directly as company details are finalized.
-          </p>
-
-          <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
-            {TEAM_ROLES.map((member) => (
-              <div
-                key={member.role}
-                className="p-6 rounded-2xl bg-[#E8DFD1]/70 border border-[#A79A88]/35 space-y-2"
-              >
-                <p className="text-[11px] tracking-[0.18em] uppercase text-[#795238]">
-                  {member.role}
-                </p>
-                <h3 className="font-editorial text-2xl text-[#30241C]">
-                  {member.name}
+          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              {
+                title: "Unified Multidisciplinary Practice",
+                body: "3D design, full-stack engineering, e-commerce, SEO, and performance marketing built as one cohesive system.",
+              },
+              {
+                title: "SEO-Indexable 3D Web Architecture",
+                body: "Server-rendered HTML content and Schema.org metadata ensure every experience remains crawlable and fast.",
+              },
+              {
+                title: "Transparent Portals & Ownership",
+                body: "Track milestones, approve deliverables, inspect previews, and manage leads without technical friction.",
+              },
+            ].map((item) => (
+              <div key={item.title} className="space-y-2">
+                <ShieldCheck className="h-5 w-5 text-[#00D9FF]" />
+                <h3 className="font-heading text-lg font-semibold text-[var(--wb-text-primary)]">
+                  {item.title}
                 </h3>
-                <p className="text-sm text-[#777067]">{member.focus}</p>
+                <p className="text-sm leading-relaxed text-[var(--wb-text-secondary)]">
+                  {item.body}
+                </p>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="mt-16 flex flex-wrap gap-4">
-          <Link
-            href="/contact#booking"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#30241C] text-[#F7F1E7] text-xs tracking-[0.16em] uppercase hover:bg-[#795238] transition"
-          >
-            Book a Consultation
-            <ArrowUpRight className="w-4 h-4" />
-          </Link>
-          <Link
-            href="/collections"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-[#30241C]/40 text-[#30241C] text-xs tracking-[0.16em] uppercase hover:bg-[#E8DFD1] transition"
-          >
-            Explore Furniture Collection
-          </Link>
-        </div>
+        {/* Team & Milestones — Only rendered when supplied via Admin */}
+        {settings.teamMembers.length > 0 && (
+          <div className="mt-16">
+            <p className="wb-kicker">LEADERSHIP & TEAM</p>
+            <h2 className="font-heading mt-3 text-3xl font-bold text-[var(--wb-text-primary)]">
+              Meet the Builders
+            </h2>
+            <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {settings.teamMembers.map((m) => (
+                <div key={m.id} className="rounded-3xl wb-card p-6">
+                  <h3 className="font-heading text-lg font-bold text-[var(--wb-text-primary)]">
+                    {m.name}
+                  </h3>
+                  <p className="text-xs font-mono text-[#00D9FF] mt-1">{m.role}</p>
+                  <p className="mt-3 text-sm text-[var(--wb-text-secondary)]">{m.specialty}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {settings.milestones.length > 0 && (
+          <div className="mt-16">
+            <p className="wb-kicker">COMPANY MILESTONES</p>
+            <div className="mt-6 grid gap-5 md:grid-cols-3">
+              {settings.milestones.map((ms) => (
+                <div key={ms.id} className="rounded-3xl wb-card p-6">
+                  <span className="font-mono text-xs text-[#00D9FF]">{ms.period}</span>
+                  <h3 className="font-heading mt-2 text-lg font-bold text-[var(--wb-text-primary)]">
+                    {ms.title}
+                  </h3>
+                  <p className="mt-2 text-sm text-[var(--wb-text-secondary)]">{ms.summary}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
+
+      <div className="mt-16">
+        <ProcessTimeline3D />
+      </div>
+
+      <section className="mx-auto max-w-5xl px-6 pt-12 text-center">
+        <Link
+          href="/start-project"
+          className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#2563FF] to-[#7C3AED] px-7 py-3.5 text-sm font-semibold text-white"
+        >
+          Start Building With Us
+          <ArrowUpRight className="h-4 w-4" />
+        </Link>
       </section>
     </div>
   );

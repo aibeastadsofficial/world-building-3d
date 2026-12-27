@@ -1,17 +1,12 @@
-# 3D Asset Pipeline & Blender Replacement Guide — Absolute Interiors (WB)
+# WORLD BUILDERS — 3D Asset & WebGL Pipeline
 
-## Current State (Honest Asset Transparency)
-Production Blender-sculpted `.glb` models were not present in the workspace when the site was generated. To ensure the interactive 3D catalogue, material switcher, and diorama animations function cleanly with realistic PBR shading, the application uses **clearly identified procedural Three.js / React Three Fiber models** (`isTemporaryProcedural: true` in `public/models/manifest.json`) paired with procedural canvas PBR maps (wood grain, woven tweed, leather grain, cane webbing, and ivory paper).
+## Current WebGL Implementation
+- **Cinematic Opening (`src/components/three/CinematicOpening.tsx`)**: Real-time 1,800-particle Fibonacci globe assembly, architectural/UI monuments, and orbital rings.
+- **Hero Interactive Globe (`src/components/three/HeroGlobeCanvas.tsx`)**: Custom GLSL atmospheric Fresnel shader, geodesic wireframe, dynamic network arcs, and floating 3D Laptop/Smartphone/Dashboard geometry with procedural CanvasTexture displays (`src/components/three/proceduralScreens.ts`).
+- **6-Scene Scroll Journey (`src/components/three/JourneySceneCanvas.tsx`)**: Scroll-synchronized camera choreography across Website Development, E-commerce, Digital Marketing, SEO, Social/Branding, and Digital World Assembly.
+- **Device Inspector (`src/components/three/DevicePreview3D.tsx`)**: Interactive Laptop, Tablet, and Smartphone 3D showcase with OrbitControls.
 
-## How to Replace With Production Blender GLB Assets
-1. **Model in Blender (4.x+)**:
-   - Use real-world metric scale (`1 Blender unit = 1 meter`, centered at `X=0, Z=0`, resting on `Y=0`).
-   - Apply transforms (`Ctrl+A -> All Transforms`), clean topology, and bake Ambient Occlusion + Normal maps for stitching, cane weave, and wood grain.
-   - Name interactive sub-meshes clearly (e.g., `Door_Left`, `Door_Right`, `Drawer_Top`, `Upholstery_Main`, `Frame_Wood`) so runtime material swaps and hinge animations attach automatically.
-2. **Optimize & Compress**:
-   - Export as **glTF Binary (`.glb`)** with **Draco** or **Meshopt** mesh compression.
-   - Convert high-res textures to **KTX2 (BasisU)** using `gltf-transform ktx2` or `toktx`.
-3. **Register in Manifest or Admin Dashboard**:
-   - Place the `.glb` file in `public/models/` (matching `glbPath` in `public/models/manifest.json`) or upload via `/admin`.
-   - Set `"isTemporaryProcedural": false` in `public/models/manifest.json` (and in `src/lib/models/manifest.ts`).
-   - The `FurnitureModelRenderer` automatically loads the `.glb` when present and falls back gracefully if missing.
+## Upgrading With Production Blender `.glb` / `.gltf` Assets
+1. Export custom 3D hardware or product models from Blender using metric scale (`1 unit = 1m`) with Draco/Meshopt compression and KTX2 textures.
+2. Upload `.glb` / `.gltf` assets via `/admin` -> **Showreel & Media Library** (stored under `public/uploads/models/`), or commit them to `public/models/`.
+3. Keep reduced-motion fallbacks active via `useAgencyStore((s) => s.reducedMotion)` so accessibility preferences are always respected.

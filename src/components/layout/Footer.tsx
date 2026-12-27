@@ -1,149 +1,137 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
-import { WbLogo } from "@/components/brand/WbLogo";
-import { buildWhatsAppHref } from "@/lib/notifications";
-import type { SiteSettings } from "@/types/domain";
+import { ArrowUpRight, PlayCircle } from "lucide-react";
+import type { WebsiteSettings } from "@/types/domain";
+import { WorldBuildersLogo } from "@/components/brand/WorldBuildersLogo";
+import { useAgencyStore } from "@/store/useAgencyStore";
 
-interface FooterProps {
-  settings: SiteSettings;
-}
+export function Footer({ settings }: { settings: WebsiteSettings }) {
+  const setIntroOpen = useAgencyStore((s) => s.setIntroOpen);
+  const setShowreelOpen = useAgencyStore((s) => s.setShowreelOpen);
 
-export function Footer({ settings }: FooterProps) {
-  const whatsappHref = settings.whatsappNumber
-    ? buildWhatsAppHref(
-        settings.whatsappNumber,
-        "Hello Absolute Interiors, I would like to discuss an interior design or bespoke furniture project."
-      )
-    : null;
-
-  const hasSocials =
-    Boolean(settings.instagramUrl) ||
-    Boolean(settings.facebookUrl) ||
-    Boolean(settings.pinterestUrl);
+  const socialLinks = [
+    { label: "Instagram", href: settings.instagramUrl },
+    { label: "LinkedIn", href: settings.linkedinUrl },
+    { label: "X / Twitter", href: settings.xUrl },
+    { label: "YouTube", href: settings.youtubeUrl },
+  ].filter((s) => Boolean(s.href && s.href.trim()));
 
   return (
-    <footer className="bg-[#30241C] text-[#F7F1E7] border-t border-[#795238]/40">
-      <div className="max-w-[1440px] mx-auto px-6 sm:px-8 lg:px-12 py-16 lg:py-20">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 pb-14 border-b border-[#C9B8A1]/20">
-          <div className="lg:col-span-4 space-y-5">
-            <WbLogo variant="light" />
-            <p className="text-sm leading-relaxed text-[#C9B8A1] max-w-sm">
-              {settings.aboutIntro}
+    <footer className="border-t border-[var(--wb-border)] bg-[var(--wb-bg-primary)] pt-16 pb-10">
+      <div className="mx-auto max-w-7xl px-6">
+        <div className="grid gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-4 space-y-4">
+            <WorldBuildersLogo />
+            <p className="font-heading text-lg font-medium text-[var(--wb-text-primary)]">
+              {settings.primaryTagline}
             </p>
-            <p className="text-xs tracking-[0.18em] uppercase text-[#A79A88]">
-              {settings.studioAddress}
+            <p className="text-sm leading-relaxed text-[var(--wb-text-secondary)]">
+              {settings.brandDescription}
             </p>
+            <p className="font-mono text-xs tracking-widest uppercase text-[var(--wb-cyan)]">
+              {settings.secondaryTagline}
+            </p>
+            <div className="flex flex-wrap gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setIntroOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--wb-border)] px-3.5 py-1.5 text-xs text-[var(--wb-text-secondary)] hover:text-[var(--wb-text-primary)] hover:border-[#00D9FF]/50 transition"
+              >
+                <PlayCircle className="h-3.5 w-3.5 text-[#00D9FF]" />
+                Replay 3D Intro
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowreelOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--wb-border)] px-3.5 py-1.5 text-xs text-[var(--wb-text-secondary)] hover:text-[var(--wb-text-primary)] hover:border-[#7C3AED]/50 transition"
+              >
+                Watch Showreel
+              </button>
+            </div>
           </div>
 
           <div className="lg:col-span-2 space-y-3">
-            <h3 className="text-[0.7rem] tracking-[0.22em] uppercase text-[#A79A88]">
-              Navigation
+            <h3 className="font-ui text-xs font-semibold uppercase tracking-[0.2em] text-[var(--wb-text-primary)]">
+              Services
             </h3>
-            <ul className="space-y-2.5 text-sm text-[#E8DFD1]">
-              <li><Link href="/" className="hover:text-white transition">Home</Link></li>
-              <li><Link href="/about" className="hover:text-white transition">About Studio</Link></li>
-              <li><Link href="/collections" className="hover:text-white transition">Collections</Link></li>
-              <li><Link href="/services" className="hover:text-white transition">Interior Designs</Link></li>
-              <li><Link href="/projects" className="hover:text-white transition">Projects</Link></li>
-              <li><Link href="/materials" className="hover:text-white transition">Materials Library</Link></li>
-              <li><Link href="/contact" className="hover:text-white transition">Book Consultation</Link></li>
+            <ul className="space-y-2 text-sm text-[var(--wb-text-secondary)]">
+              <li><Link href="/services/website-development" className="hover:text-[#00D9FF] transition">Website Development</Link></li>
+              <li><Link href="/services/ecommerce-development" className="hover:text-[#00D9FF] transition">E-commerce Solutions</Link></li>
+              <li><Link href="/services/digital-marketing" className="hover:text-[#00D9FF] transition">Digital Marketing</Link></li>
+              <li><Link href="/services/seo" className="hover:text-[#00D9FF] transition">Search Engine Optimization</Link></li>
+              <li><Link href="/services/social-media-marketing" className="hover:text-[#00D9FF] transition">Social Media Marketing</Link></li>
+              <li><Link href="/services/branding-creative" className="hover:text-[#00D9FF] transition">Branding & Creative</Link></li>
             </ul>
           </div>
 
           <div className="lg:col-span-3 space-y-3">
-            <h3 className="text-[0.7rem] tracking-[0.22em] uppercase text-[#A79A88]">
-              Furniture Collections
+            <h3 className="font-ui text-xs font-semibold uppercase tracking-[0.2em] text-[var(--wb-text-primary)]">
+              Explore & Portals
             </h3>
-            <ul className="space-y-2.5 text-sm text-[#E8DFD1]">
-              <li><Link href="/collections?category=sofas" className="hover:text-white transition">Modular &amp; Leather Sofas</Link></li>
-              <li><Link href="/collections?category=accent-chairs" className="hover:text-white transition">Accent Chairs</Link></li>
-              <li><Link href="/collections?category=lounge-chairs" className="hover:text-white transition">Sculptural Lounge Chairs</Link></li>
-              <li><Link href="/collections?category=sideboards" className="hover:text-white transition">Walnut &amp; Cane Sideboards</Link></li>
-              <li><Link href="/collections?category=dining-tables" className="hover:text-white transition">Dining &amp; Coffee Tables</Link></li>
-              <li><Link href="/collections?category=lighting" className="hover:text-white transition">Architectural Lighting</Link></li>
+            <ul className="grid grid-cols-2 gap-y-2 gap-x-4 text-sm text-[var(--wb-text-secondary)]">
+              <li><Link href="/about" className="hover:text-[#00D9FF] transition">About Us</Link></li>
+              <li><Link href="/portfolio" className="hover:text-[#00D9FF] transition">Portfolio</Link></li>
+              <li><Link href="/pricing" className="hover:text-[#00D9FF] transition">Pricing</Link></li>
+              <li><Link href="/blog" className="hover:text-[#00D9FF] transition">Insights Blog</Link></li>
+              <li><Link href="/showreel" className="hover:text-[#00D9FF] transition">Showreel</Link></li>
+              <li><Link href="/start-project" className="hover:text-[#00D9FF] transition">Start Project</Link></li>
+              <li><Link href="/client" className="hover:text-[#00D9FF] transition">Client Portal</Link></li>
+              <li><Link href="/admin" className="hover:text-[#00D9FF] transition">Admin CRM</Link></li>
             </ul>
           </div>
 
-          <div className="lg:col-span-3 space-y-4">
-            <h3 className="text-[0.7rem] tracking-[0.22em] uppercase text-[#A79A88]">
-              Interior Services &amp; Concierge
+          <div className="lg:col-span-3 space-y-3">
+            <h3 className="font-ui text-xs font-semibold uppercase tracking-[0.2em] text-[var(--wb-text-primary)]">
+              Direct Studio Contact
             </h3>
-            <ul className="space-y-2 text-sm text-[#E8DFD1]">
-              <li><Link href="/services/residential-interior-design" className="hover:text-white transition">Residential Interior Design</Link></li>
-              <li><Link href="/services/luxury-living-room-design" className="hover:text-white transition">Luxury Living Room Design</Link></li>
-              <li><Link href="/services/modular-kitchen-design" className="hover:text-white transition">Modular Kitchen Design</Link></li>
-              <li><Link href="/services/turnkey-interior-solutions" className="hover:text-white transition">Turnkey Interior Solutions</Link></li>
-            </ul>
-
-            <div className="pt-3 space-y-1.5 text-sm text-[#C9B8A1]">
+            <div className="space-y-2 text-sm text-[var(--wb-text-secondary)]">
               {settings.contactEmail && (
                 <p>
                   Email:{" "}
-                  <a href={`mailto:${settings.contactEmail}`} className="text-[#F7F1E7] underline underline-offset-4">
+                  <a href={`mailto:${settings.contactEmail}`} className="text-[var(--wb-text-primary)] hover:text-[#00D9FF]">
                     {settings.contactEmail}
                   </a>
                 </p>
               )}
-              {settings.contactPhone && (
-                <p>
-                  Phone:{" "}
-                  <a href={`tel:${settings.contactPhone}`} className="text-[#F7F1E7]">
-                    {settings.contactPhone}
-                  </a>
-                </p>
-              )}
-              {whatsappHref && (
-                <p>
-                  <a
-                    href={whatsappHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 text-[#F7F1E7] underline underline-offset-4"
-                  >
-                    WhatsApp Concierge
-                  </a>
-                </p>
-              )}
-              {!settings.contactEmail && !settings.contactPhone && !whatsappHref && (
-                <p className="text-xs text-[#A79A88]">
-                  Configure verified studio email, phone &amp; WhatsApp in the Admin Dashboard or via the Consultation Booking page.
-                </p>
-              )}
-              {hasSocials && (
-                <div className="flex flex-wrap gap-4 pt-2 text-xs uppercase tracking-[0.18em] text-[#F7F1E7]">
-                  {settings.instagramUrl && (
-                    <a href={settings.instagramUrl} target="_blank" rel="noopener noreferrer" className="hover:text-[#C9B8A1]">
-                      Instagram
+              {settings.contactPhone && <p>Phone: {settings.contactPhone}</p>}
+              {settings.officeAddress && <p>{settings.officeAddress}</p>}
+              {socialLinks.length > 0 && (
+                <div className="flex flex-wrap gap-2 pt-2">
+                  {socialLinks.map((s) => (
+                    <a
+                      key={s.label}
+                      href={s.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 rounded-full border border-[var(--wb-border)] px-3 py-1 text-xs hover:border-[#00D9FF]"
+                    >
+                      {s.label}
+                      <ArrowUpRight className="h-3 w-3" />
                     </a>
-                  )}
-                  {settings.facebookUrl && (
-                    <a href={settings.facebookUrl} target="_blank" rel="noopener noreferrer" className="hover:text-[#C9B8A1]">
-                      Facebook
-                    </a>
-                  )}
-                  {settings.pinterestUrl && (
-                    <a href={settings.pinterestUrl} target="_blank" rel="noopener noreferrer" className="hover:text-[#C9B8A1]">
-                      Pinterest
-                    </a>
-                  )}
+                  ))}
                 </div>
               )}
+            </div>
+            <div className="pt-2">
+              <Link
+                href="/start-project"
+                className="inline-flex items-center gap-2 rounded-full bg-[#2563FF] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#1D4ED8] transition"
+              >
+                Launch Your Project
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
           </div>
         </div>
 
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#A79A88]">
-          <p>© {new Date().getFullYear()} {settings.brandName}. All rights reserved.</p>
+        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-[var(--wb-border)] pt-6 text-xs text-[var(--wb-text-secondary)] sm:flex-row">
+          <p>© {new Date().getFullYear()} {settings.companyName}. All rights reserved.</p>
           <div className="flex items-center gap-6">
-            <Link href="/privacy-policy" className="hover:text-[#F7F1E7] transition">
-              Privacy Policy
-            </Link>
-            <Link href="/terms" className="hover:text-[#F7F1E7] transition">
-              Terms and Conditions
-            </Link>
-            <Link href="/admin" className="hover:text-[#F7F1E7] transition">
-              Studio Admin
-            </Link>
+            <Link href="/privacy-policy" className="hover:text-[var(--wb-text-primary)]">Privacy Policy</Link>
+            <Link href="/terms" className="hover:text-[var(--wb-text-primary)]">Terms & Conditions</Link>
+            <Link href="/contact" className="hover:text-[var(--wb-text-primary)]">Contact</Link>
           </div>
         </div>
       </div>

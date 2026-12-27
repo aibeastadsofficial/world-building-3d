@@ -1,70 +1,75 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
 import {
   ADMIN_COOKIE_NAME,
-  ADMIN_COOKIE_TTL,
+  SESSION_TTL_SECONDS,
+  getEnvAdminFallbackCredentials,
   getServerAdminSession,
+  isStaffRole,
+  safeEqual,
   signSessionToken,
-  verifyAdminLogin,
+  verifyPassword,
 } from "@/lib/auth";
-
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
-
-const loginSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(1),
-});
+import { findUserByEmail } from "@/lib/db/store";
 
 export async function GET() {
   const session = await getServerAdminSession();
-  if (!session) {
-    return NextResponse.json({ authenticated: false }, { status: 401 });
-  }
-  return NextResponse.json({ authenticated: true, user: session });
+  return NextResponse.json({ authenticated: Boolean(session), session });
 }
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
-    const parsed = loginSchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json(
-        { ok: false, error: "Valid email and password required" },
-        { status: 400 }
-      );
+    const body = (await req.json()) as { email?: string; password?: string };
+    const email = (body.email ?? "").trim().toLowerCase();
+    const password = body.password ?? "";
+
+    const user = await findUserByEmail(email);
+    let authenticatedSession: { userId: string; email: string; fullName: string; role: "super_admin" | "admin" | "strategist" | "developer" } | null = null;
+
+    if (user && user.isActive && isStaffRole(user.role) && verifyPassword(password, user.passwordHash)) {
+      authenticatedSession = {
+        userId: user.id,
+        email: user.email,
+        fullName: user.fullName,
+        role: user.role as "super_admin" | "admin" | "strategist" | "developer",
+      };
+    } else {
+      const envAdmin = getEnvAdminFallbackCredentials();
+      if (safeEqual(email, envAdmin.email.toLowerCase()) && safeEqual(password, envAdmin.password)) {
+        authenticatedSession = {
+          userId: "env-admin",
+          email: envAdmin.email,
+          fullName: "WORLD BUILDERS Admin",
+          role: "super_admin",
+        };
+      }
     }
 
-    if (!verifyAdminLogin(parsed.data.email, parsed.data.password)) {
-      return NextResponse.json(
-        { ok: false, error: "Invalid administrator credentials" },
-        { status: 401 }
-      );
+    if (!authenticatedSession) {
+      return NextResponse.json({ error: "Invalid administrator credentials." }, { status: 401 });
     }
 
-    const isHttps =
-      req.headers.get("x-forwarded-proto") === "https" ||
-      req.url.startsWith("https://");
-    const token = signSessionToken(parsed.data.email.trim().toLowerCase());
-    const res = NextResponse.json({
-      ok: true,
-      user: { email: parsed.data.email.trim().toLowerCase(), role: "admin" },
-    });
+    const token = signSessionToken(authenticatedSession);
+    const res = NextResponse.json({ ok: true, session: authenticatedSession });
     res.cookies.set(ADMIN_COOKIE_NAME, token, {
       httpOnly: true,
       sameSite: "lax",
-      secure: isHttps,
+      secure: process.env.NODE_ENV === "production",
       path: "/",
-      maxAge: ADMIN_COOKIE_TTL,
+      maxAge: SESSION_TTL_SECONDS,
     });
     return res;
   } catch {
-    return NextResponse.json({ ok: false, error: "Authentication error" }, { status: 500 });
+    return NextResponse.json({ error: "Authentication failed." }, { status: 400 });
   }
 }
 
 export async function DELETE() {
   const res = NextResponse.json({ ok: true });
-  res.cookies.delete(ADMIN_COOKIE_NAME);
+  res.cookies.set(ADMIN_COOKIE_NAME, "", {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    maxAge: 0,
+  });
   return res;
 }

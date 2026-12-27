@@ -1,75 +1,125 @@
 import type { Metadata } from "next";
 import {
-  Cormorant_Garamond,
-  Playfair_Display,
-  Bodoni_Moda,
-  Inter,
+  Space_Grotesk,
   Manrope,
-  DM_Sans,
+  Inter,
+  Syne,
+  Geist,
+  Geist_Mono,
 } from "next/font/google";
 import "./globals.css";
+import { AgencyProviders } from "@/components/providers/AgencyProviders";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import { getPublicSettings } from "@/lib/db/store";
+import { ShowreelModal } from "@/components/showreel/ShowreelModal";
+import { CookieConsentBanner } from "@/components/ui/CookieConsentBanner";
+import { getPublicSettings, readSnapshot } from "@/lib/db/store";
 
-const cormorant = Cormorant_Garamond({
+const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  variable: "--font-cormorant",
-});
-
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-playfair",
-});
-
-const bodoni = Bodoni_Moda({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-bodoni",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  variable: "--font-inter",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-space-grotesk",
 });
 
 const manrope = Manrope({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-manrope",
 });
 
-const dmSans = DM_Sans({
+const inter = Inter({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-dm-sans",
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-inter",
 });
 
-export const metadata: Metadata = {
-  title: "ABSOLUTE INTERIORS (WB) — Immersive 3D Interior Design & Luxury Furniture",
-  description:
-    "Discover timeless interiors, exceptional craftsmanship and furniture designed around your lifestyle through our interactive 3D architectural catalogue.",
-};
+const syne = Syne({
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
+  variable: "--font-syne",
+});
+
+const geist = Geist({
+  subsets: ["latin"],
+  variable: "--font-geist",
+});
+
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
+});
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getPublicSettings();
+  return {
+    metadataBase: new URL(siteUrl),
+    title: {
+      default: `${settings.companyName} — ${settings.primaryTagline}`,
+      template: `%s | ${settings.companyName}`,
+    },
+    description: settings.brandDescription,
+    alternates: { canonical: "/" },
+    openGraph: {
+      type: "website",
+      siteName: settings.companyName,
+      title: `${settings.companyName} — ${settings.primaryTagline}`,
+      description: settings.brandDescription,
+      url: siteUrl,
+    },
+    verification: settings.gscVerification
+      ? { google: settings.gscVerification }
+      : undefined,
+  };
+}
 
 export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const settings = await getPublicSettings();
+  const [settings, db] = await Promise.all([getPublicSettings(), readSnapshot()]);
+  const activeShowreel =
+    db.showreelVideos.find((v) => v.isActive) || db.showreelVideos[0];
+
+  const orgSchema = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: settings.companyName,
+    url: siteUrl,
+    description: settings.brandDescription,
+    email: settings.contactEmail || undefined,
+    telephone: settings.contactPhone || undefined,
+    sameAs: [
+      settings.instagramUrl,
+      settings.linkedinUrl,
+      settings.xUrl,
+      settings.youtubeUrl,
+    ].filter(Boolean),
+  };
 
   return (
     <html
       lang="en"
-      className={`${cormorant.variable} ${playfair.variable} ${bodoni.variable} ${inter.variable} ${manrope.variable} ${dmSans.variable}`}
+      data-theme="dark"
+      className={`${spaceGrotesk.variable} ${manrope.variable} ${inter.variable} ${syne.variable} ${geist.variable} ${geistMono.variable}`}
     >
-      <body className="min-h-screen flex flex-col bg-[#F2EBDD] text-[#222222] selection:bg-[#795238] selection:text-[#F7F1E7]">
-        <Navbar />
-        <main className="flex-1">{children}</main>
-        <Footer settings={settings} />
+      <body className="min-h-screen flex flex-col">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }}
+        />
+        <AgencyProviders>
+          <Navbar />
+          <main className="flex-1">{children}</main>
+          <Footer settings={settings} />
+          {activeShowreel && <ShowreelModal showreel={activeShowreel} />}
+          <CookieConsentBanner
+            gaMeasurementId={settings.gaMeasurementId}
+            metaPixelId={settings.metaPixelId}
+          />
+        </AgencyProviders>
       </body>
     </html>
   );

@@ -4,7 +4,7 @@ export interface NotificationPayload {
   text: string;
 }
 
-export async function sendStudioEmailNotification(
+export async function sendAgencyEmailNotification(
   payload: NotificationPayload
 ): Promise<"sent" | "queued-log" | "skipped"> {
   const apiKey = process.env.RESEND_API_KEY;
@@ -12,7 +12,7 @@ export async function sendStudioEmailNotification(
   const toEmail = process.env.NOTIFICATION_TO_EMAIL;
 
   if (!apiKey || !fromEmail || !toEmail) {
-    console.info("[Absolute Interiors Notification Log]", {
+    console.info("[WORLD BUILDERS Notification Log]", {
       subject: payload.subject,
       replyTo: payload.replyTo,
       preview: payload.text.slice(0, 180),

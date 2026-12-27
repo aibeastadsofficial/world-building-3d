@@ -7,3 +7,4 @@ build
 data/db.json
 public/uploads/*
 !public/uploads/.gitkeep
+tsconfig.tsbuildinfo

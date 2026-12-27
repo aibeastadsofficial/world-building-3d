@@ -1,27 +1,21 @@
 import { NextResponse } from "next/server";
 import { getServerAdminSession } from "@/lib/auth";
-import { readSnapshot, updateSiteSettings } from "@/lib/db/store";
-import { siteSettingsUpdateSchema } from "@/lib/validation";
-
-export const runtime = "nodejs";
+import { getPublicSettings, updateWebsiteSettings } from "@/lib/db/store";
 
 export async function GET() {
-  const session = await getServerAdminSession();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const db = await readSnapshot();
-  return NextResponse.json({ siteSettings: db.siteSettings });
+  const settings = await getPublicSettings();
+  return NextResponse.json({ settings });
 }
 
 export async function PATCH(req: Request) {
   const session = await getServerAdminSession();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const body = await req.json();
-  const parsed = siteSettingsUpdateSchema.safeParse(body);
-  if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid settings payload" }, { status: 400 });
+  try {
+    const body = await req.json();
+    const updated = await updateWebsiteSettings(body, session.email);
+    return NextResponse.json({ ok: true, settings: updated });
+  } catch {
+    return NextResponse.json({ error: "Failed to update settings" }, { status: 400 });
   }
-
-  const siteSettings = await updateSiteSettings(parsed.data);
-  return NextResponse.json({ ok: true, siteSettings });
 }
